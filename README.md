@@ -2,47 +2,47 @@ IT Support Ticketing System
 
 
 
-A web-based application built with Flask and MySQL to manage IT support requests efficiently.
+A web-based application developed using Flask and MySQL to simplify and manage IT support requests.
 
 
 
 User Roles
 
-
-
 \- Admin: Manages users, technicians, tickets, and reports.
 
-\- Technician: Handles assigned tickets and updates their status.
+\- Technician: Handles assigned tickets and updates ticket statuses.
 
-\- Customer: Raises support tickets and tracks their progress.
+\- Customer: Creates support tickets and tracks their progress.
 
 
 
 Key Features
 
+\- Role-based authentication and access control
 
+\- Ticket creation, assignment, and management
 
-\- Role-based authentication
-
-\- Ticket creation and assignment
-
-\- Status tracking and comments
+\- Ticket status tracking and comments
 
 \- Notifications
 
 \- Admin dashboard and reports
 
-\- Responsive UI with Bootstrap 5 and Chart.js
+\- Responsive user interface
 
 \- JWT authentication and REST API endpoints
 
 
 
-&#x20;Tech Stack
+Tech Stack
 
+\- Backend: Python, Flask
 
+\- Database: MySQL
 
-Python, Flask, MySQL, HTML, CSS, JavaScript, Bootstrap 5, Chart.js, JWT
+\- Frontend: HTML, CSS, JavaScript, Bootstrap 5
 
+\- Data Visualization: Chart.js
 
+\- Authentication: JWT
 
