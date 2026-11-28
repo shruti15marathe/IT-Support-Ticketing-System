@@ -1,4 +1,4 @@
-\## IT Support Ticketing System
+IT Support Ticketing System
 
 
 
@@ -6,19 +6,19 @@ A web-based application built with Flask and MySQL to manage IT support requests
 
 
 
-\### User Roles
+User Roles
 
 
 
-\- \*\*Admin:\*\* Manages users, technicians, tickets, and reports.
+\- Admin: Manages users, technicians, tickets, and reports.
 
-\- \*\*Technician:\*\* Handles assigned tickets and updates their status.
+\- Technician: Handles assigned tickets and updates their status.
 
-\- \*\*Customer:\*\* Raises support tickets and tracks their progress.
+\- Customer: Raises support tickets and tracks their progress.
 
 
 
-\### Key Features
+Key Features
 
 
 
@@ -38,7 +38,7 @@ A web-based application built with Flask and MySQL to manage IT support requests
 
 
 
-\### Tech Stack
+&#x20;Tech Stack
 
 
 
