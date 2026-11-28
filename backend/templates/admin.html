@@ -11,14 +11,15 @@
     </div>
 
     <div class="admin-actions">
-        <button class="admin-action-btn">↻ Refresh</button>
+        <button class="admin-action-btn" id="refreshDashboard">↻ Refresh</button>
     </div>
 </div>
 
 <!-- KPI Cards -->
 <div class="admin-kpis">
 
-    <div class="admin-kpi">
+    <!-- Open Tickets -->
+    <div class="admin-kpi" id="openCard" role="button" tabindex="0">
         <div class="kpi-icon blue">🎫</div>
         <div>
             <span>Open Tickets</span>
@@ -26,7 +27,8 @@
         </div>
     </div>
 
-    <div class="admin-kpi">
+    <!-- Technicians -->
+    <div class="admin-kpi" id="techCard" role="button" tabindex="0">
         <div class="kpi-icon purple">👨‍💻</div>
         <div>
             <span>Technicians</span>
@@ -34,7 +36,8 @@
         </div>
     </div>
 
-    <div class="admin-kpi">
+    <!-- High Priority -->
+    <div class="admin-kpi" id="highCard" role="button" tabindex="0">
         <div class="kpi-icon orange">⚡</div>
         <div>
             <span>High Priority</span>
@@ -44,11 +47,11 @@
 
 </div>
 
+
 <!-- Analytics -->
 <div class="admin-grid">
 
     <div class="admin-panel analytics-panel">
-
         <div class="panel-title">
             <div>
                 <span class="section-label">OVERVIEW</span>
@@ -58,11 +61,9 @@
         </div>
 
         <div id="chartArea"></div>
-
     </div>
 
     <div class="admin-panel summary-panel">
-
         <div class="panel-title">
             <div>
                 <span class="section-label">TODAY</span>
@@ -93,10 +94,11 @@
             </div>
             <strong id="assignedSummary">0</strong>
         </div>
-
     </div>
 
 </div>
+
+
 
 <!-- Ticket Queue -->
 <div class="admin-panel ticket-queue">
@@ -104,8 +106,8 @@
     <div class="panel-title">
         <div>
             <span class="section-label">WORK QUEUE</span>
-            <h3>Recent Tickets</h3>
-            <p>Latest support requests across the system.</p>
+            <h3 id="queueTitle">Recent Tickets</h3>
+<p id="queueSubtitle">Latest support requests across the system.</p>
         </div>
 
         <span class="ticket-count">Live Queue</span>
@@ -115,7 +117,7 @@
 
         <table class="table admin-table align-middle mb-0">
 
-            <thead>
+            <thead id="adminTicketHead">
                 <tr>
                     <th>Ticket</th>
                     <th>Subject</th>

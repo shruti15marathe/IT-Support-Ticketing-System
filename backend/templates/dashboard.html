@@ -93,7 +93,7 @@ document.getElementById("logoutBtn").onclick = () => {
 };
 
 async function loadTickets() {
-    const res = await fetch(`http://127.0.0.1:5050/mytickets/${user.id}`);
+    const res = await fetch(`/mytickets/${user.id}`);
     const tickets = await res.json();
 
     const table = document.getElementById("ticketTable");
@@ -112,7 +112,7 @@ async function loadTickets() {
 
 document.getElementById("createBtn").onclick = async () => {
 
-    const res = await fetch("http://127.0.0.1:5050/tickets", {
+    const res = await fetch("/tickets", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"

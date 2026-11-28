@@ -8,10 +8,14 @@
     <h1 id="techName" class="fw-bold">Welcome, Priya Singh</h1>
 </div>
 
+
 <!-- KPI Cards -->
 <div class="customer-stats">
 
-    <div class="customer-stat-card">
+    <div class="customer-stat-card technician-filter-card"
+         id="assignedCard"
+         role="button"
+         tabindex="0">
         <div class="stat-icon total-icon">📋</div>
         <div>
             <p>Assigned</p>
@@ -19,7 +23,10 @@
         </div>
     </div>
 
-    <div class="customer-stat-card">
+    <div class="customer-stat-card technician-filter-card"
+         id="progressCard"
+         role="button"
+         tabindex="0">
         <div class="stat-icon progress-icon">◔</div>
         <div>
             <p>In Progress</p>
@@ -27,7 +34,10 @@
         </div>
     </div>
 
-    <div class="customer-stat-card">
+    <div class="customer-stat-card technician-filter-card"
+         id="resolvedCard"
+         role="button"
+         tabindex="0">
         <div class="stat-icon resolved-icon">✓</div>
         <div>
             <p>Resolved</p>
@@ -37,14 +47,15 @@
 
 </div>
 
+
 <!-- Ticket Table -->
 <div class="customer-panel">
 
     <div class="panel-heading">
         <div>
             <span class="section-label">WORK QUEUE</span>
-            <h3>Recent Assigned Tickets</h3>
-            <p>Tickets currently assigned to you.</p>
+            <h3 id="ticketListTitle">Recent Assigned Tickets</h3>
+<p id="ticketListSubtitle">Tickets currently assigned to you.</p>
         </div>
     </div>
 

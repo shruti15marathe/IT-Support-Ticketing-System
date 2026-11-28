@@ -1,52 +1,309 @@
+
 {% extends 'base.html' %}
 
 {% block content %}
 
 <div class="admin-header">
-<div>
-<span class="eyebrow">ADMIN REPORTS</span>
-<h1>Analytics Dashboard</h1>
-<p>Overall ticket statistics and technician workload.</p>
-</div>
+    <div>
+        <span class="eyebrow">ADMIN REPORTS</span>
+        <h1>Analytics Dashboard</h1>
+        <p>Overall ticket statistics and technician workload.</p>
+    </div>
 </div>
 
+
+<!-- KPI Cards -->
 <div class="customer-stats">
-<div class="customer-stat-card">
-<div class="stat-icon total-icon">📋</div>
-<div><p>Total</p><h2 id="totalCount">0</h2></div>
+
+    <!-- Total Tickets -->
+    <div class="customer-stat-card">
+        <div class="stat-icon total-icon">📋</div>
+        <div>
+            <p>Total</p>
+            <h2 id="totalCount">0</h2>
+        </div>
+    </div>
+
+    <!-- Open Tickets -->
+    <div class="customer-stat-card active-ticket-card"
+         id="openTicketCard"
+         role="button"
+         tabindex="0">
+        <div class="stat-icon progress-icon">🟢</div>
+        <div>
+            <p>Open</p>
+            <h2 id="openCount">0</h2>
+        </div>
+    </div>
+
+    <!-- In Progress Tickets -->
+    <div class="customer-stat-card active-ticket-card"
+         id="progressTicketCard"
+         role="button"
+         tabindex="0">
+        <div class="stat-icon progress-icon">🟠</div>
+        <div>
+            <p>In Progress</p>
+            <h2 id="progressCount">0</h2>
+        </div>
+    </div>
+
+    <!-- Resolved Tickets -->
+    <div class="customer-stat-card active-ticket-card"
+         id="resolvedTicketCard"
+         role="button"
+         tabindex="0">
+        <div class="stat-icon resolved-icon">✓</div>
+        <div>
+            <p>Resolved</p>
+            <h2 id="resolvedCount">0</h2>
+        </div>
+    </div>
+
 </div>
 
-<div class="customer-stat-card">
-<div class="stat-icon progress-icon">🟢</div>
-<div><p>Open</p><h2 id="openCount">0</h2></div>
-</div>
 
-<div class="customer-stat-card">
-<div class="stat-icon progress-icon">🟠</div>
-<div><p>In Progress</p><h2 id="progressCount">0</h2></div>
-</div>
 
-<div class="customer-stat-card">
-<div class="stat-icon resolved-icon">✓</div>
-<div><p>Resolved</p><h2 id="resolvedCount">0</h2></div>
-</div>
-</div>
-
+<!-- Analytics Panels -->
 <div class="row g-4 mt-2">
-<div class="col-md-6">
-<div class="admin-panel">
-<h5 class="mb-3">Priority Distribution</h5>
-<div id="priorityChart"></div>
-</div>
+
+    <div class="col-md-6">
+        <div class="admin-panel">
+            <h5 class="mb-3">Priority Distribution</h5>
+            <div id="priorityChart"></div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="admin-panel">
+            <h5 class="mb-3">Technician Workload</h5>
+            <div id="techChart"></div>
+        </div>
+    </div>
+
 </div>
 
-<div class="col-md-6">
-<div class="admin-panel">
-<h5 class="mb-3">Technician Workload</h5>
-<div id="techChart"></div>
+<!-- Active Tickets Modal -->
+<div id="activeTicketsModal" class="active-modal">
+
+    <div class="active-modal-content">
+
+        <div class="active-modal-header">
+
+            <div>
+                <h3 id="activeTicketsTitle">Active Tickets</h3>
+<p id="activeTicketsSubtitle">View tickets by status</p>
+            </div>
+
+            <button type="button"
+                    class="active-close-btn"
+                    id="closeActiveModal"
+                    aria-label="Close">
+                &times;
+            </button>
+
+        </div>
+
+        <div class="active-ticket-summary">
+            <span id="activeTicketsFooterText">Total Tickets</span>
+            <strong id="activeTicketTotal">0</strong>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle active-ticket-table">
+
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Subject</th>
+                        <th>Technician</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Created Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="activeTicketsBody">
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            Loading tickets...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="active-modal-footer">
+            <span>Showing all unresolved tickets</span>
+            <button type="button"
+                    class="btn btn-secondary"
+                    id="closeActiveModalFooter">
+                Close
+            </button>
+        </div>
+
+    </div>
 </div>
-</div>
-</div>
+
+<style>
+.active-ticket-card {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.active-ticket-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.10);
+}
+
+.active-ticket-card:focus-visible {
+    outline: 3px solid #4f46e5;
+    outline-offset: 3px;
+}
+
+.active-hint {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.active-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 20, 45, 0.65);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.active-modal.show {
+    display: flex;
+}
+
+.active-modal-content {
+    background: #fff;
+    width: 100%;
+    max-width: 1150px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.active-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.active-modal-header h3 {
+    font-size: 25px;
+    font-weight: 700;
+    margin: 8px 0 4px;
+    color: #0b1f45;
+}
+
+.active-modal-header p {
+    color: #64748b;
+    margin: 0;
+}
+
+.active-close-btn {
+    border: none;
+    background: #f1f5f9;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.active-ticket-summary {
+    background: #f1f5f9;
+    padding: 13px 18px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.active-ticket-summary strong {
+    color: #17365d;
+    font-size: 20px;
+}
+
+.active-ticket-table thead th {
+    background: #f1f5f9;
+    color: #475569;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.active-ticket-table tbody td {
+    font-size: 13px;
+}
+
+.active-ticket-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.ticket-status-label {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-open {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status-assigned {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-progress {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.priority-label {
+    font-weight: 600;
+}
+
+.active-modal-footer {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 15px;
+    margin-top: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #64748b;
+    font-size: 12px;
+}
+
+@media(max-width: 768px) {
+    .active-modal-content {
+        padding: 15px;
+    }
+
+    .active-modal-content table {
+        min-width: 850px;
+    }
+}
+</style>
 
 {% endblock %}
 

@@ -8,22 +8,57 @@
 </div>
 
 <!-- Stats -->
+
+<!-- Customer Ticket Statistics -->
 <div class="customer-stats">
+
+    <!-- Total Tickets -->
     <div class="customer-stat-card">
         <div class="stat-icon total-icon">🎫</div>
-        <div><p>Total Tickets</p><h2 id="totalCount">0</h2></div>
+        <div>
+            <p>Total Tickets</p>
+            <h2 id="totalCount">0</h2>
+        </div>
     </div>
 
-    <div class="customer-stat-card">
+    <!-- Open Tickets -->
+    <div class="customer-stat-card customer-clickable-card"
+         id="customerOpenCard"
+         role="button"
+         tabindex="0">
+        <div class="stat-icon total-icon">🟢</div>
+        <div>
+            <p>Open</p>
+            <h2 id="openCount">0</h2>
+        </div>
+    </div>
+
+    <!-- In Progress Tickets -->
+    <div class="customer-stat-card customer-clickable-card"
+         id="customerProgressCard"
+         role="button"
+         tabindex="0">
         <div class="stat-icon progress-icon">◔</div>
-        <div><p>In Progress</p><h2 id="progressCount">0</h2></div>
+        <div>
+            <p>In Progress</p>
+            <h2 id="progressCount">0</h2>
+        </div>
     </div>
 
-    <div class="customer-stat-card">
+    <!-- Resolved Tickets -->
+    <div class="customer-stat-card customer-clickable-card"
+         id="customerResolvedCard"
+         role="button"
+         tabindex="0">
         <div class="stat-icon resolved-icon">✓</div>
-        <div><p>Resolved</p><h2 id="resolvedCount">0</h2></div>
+        <div>
+            <p>Resolved</p>
+            <h2 id="resolvedCount">0</h2>
+        </div>
     </div>
+
 </div>
+
 
 <!-- Raise Ticket -->
 <div class="ticket-card mt-4">

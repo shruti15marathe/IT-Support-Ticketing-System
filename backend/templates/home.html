@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Support | Ticketing System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            color: #172b50;
+            background: #fff;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .navbar {
+            height: 76px;
+            padding: 0 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border-bottom: 1px solid #edf0f8;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .brand-icon {
+            background: linear-gradient(135deg, #6960ff, #4534d6);
+            color: white;
+            padding: 13px;
+            border-radius: 14px;
+        }
+
+        .brand small {
+            display: block;
+            font-size: 11px;
+            color: #71809b;
+            font-weight: normal;
+            margin-top: 4px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 35px;
+            font-weight: 600;
+            color: #52627f;
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #6960ff, #4534d6);
+            color: white;
+            padding: 15px 27px;
+            border-radius: 13px;
+            font-weight: bold;
+            box-shadow: 0 8px 20px #5144d52b;
+        }
+
+        .hero {
+            padding: 100px 7%;
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            align-items: center;
+            gap: 55px;
+            background: linear-gradient(120deg, #fff, #edf0ff);
+        }
+
+        .tag {
+            display: inline-block;
+            background: #efedff;
+            color: #5849e8;
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            font-size: clamp(38px, 5vw, 65px);
+            line-height: 1.12;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 span {
+            color: #5849e8;
+        }
+
+        .hero p {
+            color: #667894;
+            font-size: 17px;
+            line-height: 1.9;
+            margin-bottom: 25px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .secondary-btn {
+            padding: 15px 24px;
+            border: 1px solid #d5daf0;
+            border-radius: 12px;
+            font-weight: bold;
+            background: white;
+        }
+
+        .trust {
+            margin-top: 25px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .trust span {
+            color: #10b981;
+            margin-right: 7px;
+        }
+             
+       
+         .dashboard {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 155px minmax(0, 1fr);
+    box-shadow: 0 25px 60px #1b2d5524;
+    min-height: 390px;
+    width: 100%;
+    transform: none;
+}
+        
+        .sidebar {
+            background: #172b50;
+            color: white;
+            padding: 25px 15px;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .side-item {
+            padding: 13px 10px;
+            margin-bottom: 9px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .side-item.active {
+            background: #6555ed;
+        }
+
+        .dash-content {
+            padding: 25px;
+            min-width: 0;
+        }
+
+        .dash-heading {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            font-weight: bold;
+            gap: 10px;
+        }
+
+        .dash-heading small {
+            color: #71809b;
+            font-weight: normal;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 13px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            padding: 17px;
+            border-radius: 12px;
+        }
+
+        .stat small {
+            font-size: 12px;
+        }
+
+        .stat h2 {
+            margin-top: 12px;
+            font-size: 28px;
+        }
+
+        .purple { background: #eeecff; color: #5545df; }
+        .yellow { background: #fff3d8; color: #a76500; }
+        .green { background: #dcfbea; color: #087c55; }
+        .red { background: #ffe6e6; color: #c62828; }
+
+        .ticket-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        .ticket-table th,
+        .ticket-table td {
+            text-align: left;
+            padding: 13px 7px;
+            border-bottom: 1px solid #edf0f6;
+        }
+
+        .ticket-table th {
+            background: #f5f7fc;
+            color: #64748b;
+        }
+
+        .features {
+            padding: 90px 7%;
+            text-align: center;
+        }
+
+        .section-tag {
+            color: #5849e8;
+            background: #efedff;
+            padding: 9px 17px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+        }
+
+        .section-title {
+            font-size: 36px;
+            margin: 25px 0 15px;
+        }
+
+        .section-desc {
+            color: #71809b;
+            line-height: 1.8;
+            max-width: 650px;
+            margin: auto;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+            margin-top: 55px;
+            text-align: left;
+        }
+
+        .feature-card {
+            padding: 28px;
+            border: 1px solid #e5eaf5;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px #172b5008;
+        }
+
+        .feature-icon {
+            display: inline-block;
+            padding: 14px;
+            background: #efedff;
+            color: #5849e8;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .feature-card p {
+            color: #71809b;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .how {
+            padding: 90px 7%;
+            background: #f6f8ff;
+        }
+
+        .how-content {
+            max-width: 1150px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 35px;
+        }
+
+        .step-number {
+            width: 55px;
+            height: 55px;
+            display: grid;
+            place-items: center;
+            background: #e9e6ff;
+            color: #5849e8;
+            border-radius: 50%;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 22px;
+        }
+
+        .step p {
+            color: #71809b;
+            font-size: 14px;
+            line-height: 1.8;
+            margin-top: 10px;
+        }
+
+        .resolved {
+            background: linear-gradient(135deg, #eeedff, #e8f3ff);
+            padding: 35px;
+            border-radius: 30px;
+            text-align: center;
+        }
+
+        .resolved-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 20px;
+            box-shadow: 0 8px 20px #172b5010;
+        }
+
+        .check {
+            background: #6255ed;
+            color: white;
+            width: 65px;
+            height: 65px;
+            border-radius: 17px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 25px;
+            font-size: 35px;
+        }
+
+        .resolved-card h2 {
+            margin-bottom: 15px;
+        }
+
+        .resolved-card p {
+            color: #71809b;
+            line-height: 1.7;
+        }
+
+        .cta {
+            margin: 0 7% 70px;
+            padding: 35px 45px;
+            background: #f0efff;
+            border: 1px solid #e3e0ff;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .cta p {
+            color: #71809b;
+            margin-top: 12px;
+        }
+
+        footer {
+            background: #172b50;
+            color: white;
+            padding: 35px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        footer small {
+            color: #c1cbe0;
+        }
+
+        @media(max-width: 900px) {
+            .hero, .how-content {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 600px) {
+            .navbar {
+                padding: 0 5%;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 65px 5%;
+            }
+
+            .dashboard {
+                grid-template-columns: 90px 1fr;
+                min-height: auto;
+            }
+
+            .sidebar {
+                padding: 15px 8px;
+            }
+
+            .dash-content {
+                padding: 12px;
+            }
+
+            .side-item {
+                font-size: 10px;
+                padding: 10px 5px;
+            }
+
+            .ticket-table {
+                font-size: 9px;
+            }
+
+            .feature-grid, .steps {
+                grid-template-columns: 1fr;
+            }
+
+            .features, .how {
+                padding: 60px 5%;
+            }
+
+            .cta {
+                margin: 0 5% 50px;
+                padding: 25px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            footer {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="/" class="brand">
+        <span class="brand-icon">⌕</span>
+        <span>IT Support<small>Ticketing System</small></span>
+    </a>
+
+    <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+    </nav>
+
+    <a href="/login" class="login-btn">↗ Login</a>
+</header>
+
+<section class="hero" id="home">
+    <div>
+        <span class="tag">SIMPLIFY · TRACK · RESOLVE</span>
+
+        <h1>IT Support Made <span>Simple & Efficient</span></h1>
+
+        <p>
+            A smarter way to raise support tickets, track progress,
+            and resolve technical issues. Connect customers,
+            technicians, and administrators in one organized workspace.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="/login" class="login-btn">♧ Login to Your Account →</a>
+            <a href="#features" class="secondary-btn">Explore Features</a>
+        </div>
+
+        <div class="trust">
+            <span>✓</span> Secure Access
+            &nbsp; <span>✓</span> Ticket Tracking
+            &nbsp; <span>✓</span> Role-Based Access
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <aside class="sidebar">
+            <h3>◆ IT Support</h3>
+            <div class="side-item active">▦ Dashboard</div>
+            <div class="side-item">▤ Tickets</div>
+            <div class="side-item">♙ Customers</div>
+            <div class="side-item">♧ Technicians</div>
+            <div class="side-item">⚙ Settings</div>
+        </aside>
+
+        <div class="dash-content">
+            <div class="dash-heading">
+                <div>Support Overview<br>
+                    <small>A clearer view of your support workflow</small>
+                </div>
+                <small>● Admin</small>
+            </div>
+
+            <div class="stats">
+                <div class="stat purple">
+                    <small>Total Tickets</small>
+                    <h2>24</h2>
+                </div>
+                <div class="stat yellow">
+                    <small>In Progress</small>
+                    <h2>8</h2>
+                </div>
+                <div class="stat green">
+                    <small>Resolved</small>
+                    <h2>12</h2>
+                </div>
+                <div class="stat red">
+                    <small>Pending</small>
+                    <h2>4</h2>
+                </div>
+            </div>
+
+            <table class="ticket-table">
+                <tr>
+                    <th>Ticket</th>
+                    <th>Issue</th>
+                    <th>Status</th>
+                </tr>
+                <tr>
+                    <td>#1001</td>
+                    <td>Printer not working</td>
+                    <td>In Progress</td>
+                </tr>
+                <tr>
+                    <td>#1002</td>
+                    <td>Software installation</td>
+                    <td>Open</td>
+                </tr>
+                <tr>
+                    <td>#1003</td>
+                    <td>Network issue</td>
+                    <td>Resolved</td>
+                </tr>
+                <tr>
+                    <td>#1004</td>
+                    <td>Email not syncing</td>
+                    <td>In Progress</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="features" id="features">
+    <span class="section-tag">KEY FEATURES</span>
+    <h2 class="section-title">Everything You Need for<br>Seamless IT Support</h2>
+    <p class="section-desc">
+        From raising tickets to resolving issues, bring the support
+        workflow together in one simple, organized system.
+    </p>
+
+    <div class="feature-grid">
+        <div class="feature-card">
+            <span class="feature-icon">▤</span>
+            <h3>Ticket Management</h3>
+            <p>Create, assign, and track support requests with a clear record of every issue.</p>
+        </div>
+
+        <div class="feature-card">
+            <span class="feature-icon">♧</span>
+            <h3>Team Coordination</h3>
+            <p>Connect customers, technicians, and admins in one organized workflow.</p>
+        </div>
+
+        <div class="feature-card">
+            <span class="feature-icon">↗</span>
+            <h3>Live Status Tracking</h3>
+            <p>Follow ticket progress as support teams work toward resolution.</p>
+        </div>
+
+        <div class="feature-card">
+            <span class="feature-icon">▥</span>
+            <h3>Admin Oversight</h3>
+            <p>Manage assignments and monitor ticket activity from one place.</p>
+        </div>
+    </div>
+</section>
+
+<section class="how" id="about">
+    <div class="how-content">
+        <div>
+            <span class="section-tag">HOW IT WORKS</span>
+            <h2 class="section-title">Get Support in 3 Simple Steps</h2>
+            <p class="section-desc" style="margin:0">
+                From reporting an issue to getting it resolved,
+                the process stays simple and transparent.
+            </p>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Create a Ticket</h3>
+                    <p>Describe your issue and submit a support request.</p>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Track Progress</h3>
+                    <p>Check updates and follow the status of your ticket.</p>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Get It Resolved</h3>
+                    <p>See when the support team resolves your issue.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="resolved">
+            <div style="font-size:65px;margin-bottom:20px">💻</div>
+            <div class="resolved-card">
+                <div class="check">✓</div>
+                <h2>Issue Resolved</h2>
+                <p>One clear place to track your support journey.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div>
+        <h2>Need technical support?</h2>
+        <p>Log in to your account and get started today.</p>
+    </div>
+    <a href="/login" class="login-btn">Login Now →</a>
+</section>
+
+<footer>
+    <div class="brand">
+        <span class="brand-icon">⌕</span>
+        <span>IT Support<small>Ticketing System</small></span>
+    </div>
+
+    <div>
+        <a href="#home">Home</a>
+        &nbsp;&nbsp;&nbsp;
+        <a href="#features">Features</a>
+        &nbsp;&nbsp;&nbsp;
+        <a href="#about">About</a>
+    </div>
+
+    <small>© 2026 IT Support Ticketing System.</small>
+</footer>
+
+</body>
+</html>

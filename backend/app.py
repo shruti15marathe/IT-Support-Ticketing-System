@@ -5,10 +5,21 @@ from functools import wraps
 import mysql.connector
 import os
 from config import Config
+from auth import verify_password
 
 app = Flask(__name__)
 
-app.secret_key = "change-this-to-a-random-secret-key"
+app.secret_key = Config.FLASK_SECRET_KEY
+
+IS_PRODUCTION = os.getenv("APP_ENV", "development").lower() == "production"
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=IS_PRODUCTION,
+    PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+)
+
 CORS(app)
 
 # ---------- Database ----------
@@ -22,10 +33,42 @@ def get_db():
     )
 
 # ---------- Home ----------
+
+def admin_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if not session.get("user_id"):
+            return redirect("/login")
+        if session.get("role") != "admin":
+            return "Access Denied", 403
+        return view(*args, **kwargs)
+    return wrapped_view
+
+
+def customer_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if not session.get("user_id"):
+            return redirect("/login")
+        if session.get("role") != "customer":
+            return "Access Denied", 403
+        return view(*args, **kwargs)
+    return wrapped_view
+
+
+def technician_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if not session.get("user_id"):
+            return redirect("/login")
+        if session.get("role") != "technician":
+            return "Access Denied", 403
+        return view(*args, **kwargs)
+    return wrapped_view
+
 @app.route("/")
 def home():
-    return render_template("login.html")
-
+    return render_template("home.html")
 # ---------- Dashboard Page ----------
 
 
@@ -60,9 +103,11 @@ def admin_tickets():
 
 
 # ---------- Customer Tickets ----------
-
 @app.route("/customer/tickets/<int:user_id>")
+@customer_required
 def customer_tickets(user_id):
+    if session.get("user_id") != user_id:
+        return jsonify({"message": "Access denied"}), 403
     db = get_db()
     cursor = db.cursor(dictionary=True)
 
@@ -174,37 +219,7 @@ def assign_technician():
 
     return jsonify({"success": True})
 
-def admin_required(view):
-    @wraps(view)
-    def wrapped_view(*args, **kwargs):
-        if not session.get("user_id"):
-            return redirect("/login")
-        if session.get("role") != "admin":
-            return "Access Denied", 403
-        return view(*args, **kwargs)
-    return wrapped_view
 
-
-def customer_required(view):
-    @wraps(view)
-    def wrapped_view(*args, **kwargs):
-        if not session.get("user_id"):
-            return redirect("/login")
-        if session.get("role") != "customer":
-            return "Access Denied", 403
-        return view(*args, **kwargs)
-    return wrapped_view
-
-
-def technician_required(view):
-    @wraps(view)
-    def wrapped_view(*args, **kwargs):
-        if not session.get("user_id"):
-            return redirect("/login")
-        if session.get("role") != "technician":
-            return "Access Denied", 403
-        return view(*args, **kwargs)
-    return wrapped_view
 # ---------- Technician Page ----------
 
 @app.route("/technicians")
@@ -389,18 +404,33 @@ def login():
     cursor.close()
     db.close()
 
-    if not user or user["password_hash"]!=data["password"]:
+    if not user or not verify_password(
+    user["password_hash"],
+    data["password"]
+):
         return jsonify({"success":False,"message":"Invalid email or password"}),401
 
     if user["account_status"]=="inactive":
         return jsonify({"success":False,"message":"Account is inactive"}),403
 
     session.clear()
-    session["user_id"]=user["id"]
-    session["role"]=user["role"]
-    session["full_name"]=user["full_name"]
 
-    return jsonify({"success":True,"user":user})
+    remember_me = data.get("remember_me", False)
+    session.permanent = remember_me is True
+
+    session["user_id"] = user["id"]
+    session["role"] = user["role"]
+    session["full_name"] = user["full_name"]
+
+    return jsonify({
+    "success": True,
+    "user": {
+        "id": user["id"],
+        "full_name": user["full_name"],
+        "email": user["email"],
+        "role": user["role"]
+    }
+})
 @app.route("/tickets", methods=["POST"])
 def create_ticket():
 
@@ -550,8 +580,12 @@ def my_tickets(user_id):
     ...
 
 # ---------- Technician Assigned Tickets ----------
+
 @app.route("/technician/tickets/<int:tech_id>")
+@technician_required
 def technician_tickets(tech_id):
+    if session.get("user_id") != tech_id:
+        return jsonify({"message": "Access denied"}), 403
 
     db = get_db()
     cursor = db.cursor(dictionary=True)
@@ -559,7 +593,7 @@ def technician_tickets(tech_id):
     cursor.execute("""
         SELECT ticket_number, subject, priority, status
         FROM tickets
-      WHERE assigned_to = %s
+        WHERE assigned_to = %s
     """, (tech_id,))
 
     tickets = cursor.fetchall()
@@ -570,39 +604,89 @@ def technician_tickets(tech_id):
     return jsonify(tickets)
 
 
-@app.route("/technician/status",methods=["PUT"])
+@app.route("/technician/status", methods=["PUT"])
 @technician_required
 def technician_update_status():
-    data=request.get_json()
+    data = request.get_json()
 
-    db=get_db()
-    cursor=db.cursor()
+    if not data or "ticket_number" not in data or "status" not in data:
+        return jsonify({"success": False, "message": "Missing required fields"}), 400
 
-    cursor.execute("""
-        UPDATE tickets
-        SET status=%s
-        WHERE ticket_number=%s
-    """,(data["status"],data["ticket_number"]))
+    allowed_statuses = {"Open", "In Progress", "Resolved"}
+    if data["status"] not in allowed_statuses:
+        return jsonify({"success": False, "message": "Invalid status"}), 400
 
-    db.commit()
-    cursor.close()
-    db.close()
+    db = get_db()
+    cursor = db.cursor()
 
-    return jsonify({"success":True})
+    try:
+        cursor.execute("""
+            UPDATE tickets
+            SET status = %s
+            WHERE ticket_number = %s
+              AND assigned_to = %s
+        """, (
+            data["status"],
+            data["ticket_number"],
+            session["user_id"]
+        ))
+
+        if cursor.rowcount == 0:
+            db.rollback()
+            return jsonify({
+                "success": False,
+                "message": "Ticket not found or not assigned to you"
+            }), 403
+
+        db.commit()
+        return jsonify({"success": True})
+
+    finally:
+        cursor.close()
+        db.close()
 
 # ---------- Update Ticket Status ----------
 @app.route("/ticket/<ticket_number>", methods=["PUT"])
 def update_ticket(ticket_number):
+    # Require login
+    if not session.get("user_id"):
+        return jsonify({
+            "success": False,
+            "message": "Authentication required"
+        }), 401
+
+    # Only admins and technicians can update tickets
+    role = session.get("role")
+    if role not in ("admin", "technician"):
+        return jsonify({
+            "success": False,
+            "message": "Access denied"
+        }), 403
+
     data = request.get_json()
+
+    if not data or "status" not in data:
+        return jsonify({
+            "success": False,
+            "message": "Missing status"
+        }), 400
+
+    allowed_statuses = {"Open", "In Progress", "Resolved"}
+    if data["status"] not in allowed_statuses:
+        return jsonify({
+            "success": False,
+            "message": "Invalid status"
+        }), 400
+
 
     db = get_db()
     cursor = db.cursor(dictionary=True)
 
     cursor.execute("""
-        SELECT status, customer_id
-        FROM tickets
-        WHERE ticket_number = %s
-    """, (ticket_number,))
+    SELECT status, customer_id, assigned_to
+    FROM tickets
+    WHERE ticket_number = %s
+""", (ticket_number,))
 
     ticket = cursor.fetchone()
 
@@ -613,6 +697,16 @@ def update_ticket(ticket_number):
             "success": False,
             "message": "Ticket not found"
         }), 404
+
+   
+    if role == "technician" and ticket["assigned_to"] != session["user_id"]:
+        cursor.close()
+        db.close()
+        return jsonify({
+            "success": False,
+            "message": "Ticket not assigned to you"
+        }), 403
+
 
     old_status = ticket["status"]
     customer_id = ticket["customer_id"]
@@ -629,6 +723,7 @@ def update_ticket(ticket_number):
         resolution_notes,
         ticket_number
     ))
+    
 
     db.commit()
 
@@ -692,52 +787,154 @@ def admin_page():
 def admin_reports_page():
     return render_template("admin_reports.html")
 
+
 @app.route("/admin/reports")
 @admin_required
 def admin_reports():
-    db=get_db()
-    cursor=db.cursor(dictionary=True)
 
-    cursor.execute("SELECT COUNT(*) total FROM tickets")
-    total=cursor.fetchone()["total"]
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
 
-    cursor.execute("SELECT COUNT(*) open FROM tickets WHERE status='Open'")
-    open_t=cursor.fetchone()["open"]
+    try:
 
-    cursor.execute("SELECT COUNT(*) progress FROM tickets WHERE status='In Progress'")
-    progress=cursor.fetchone()["progress"]
+        # Total Tickets
+        cursor.execute("""
+            SELECT COUNT(*) AS total
+            FROM tickets
+        """)
+        total = cursor.fetchone()["total"]
 
-    cursor.execute("SELECT COUNT(*) resolved FROM tickets WHERE status='Resolved'")
-    resolved=cursor.fetchone()["resolved"]
+        # All Active Tickets
+             # Open Tickets
+                       # Open Tickets
+        cursor.execute("""
+                SELECT COUNT(*) AS open_count
+                FROM tickets
+                WHERE status = 'Open'
+            """)
+        open_t = cursor.fetchone()["open_count"]
 
-    cursor.execute("""
-        SELECT priority,COUNT(*) count
-        FROM tickets
-        GROUP BY priority
-    """)
-    priority=cursor.fetchall()
+        # In Progress Tickets
+        cursor.execute("""
+            SELECT COUNT(*) AS progress
+            FROM tickets
+            WHERE status = 'In Progress'
+        """)
+        progress = cursor.fetchone()["progress"]
 
-    cursor.execute("""
-        SELECT u.full_name,COUNT(t.id) tickets
-        FROM users u
-        LEFT JOIN tickets t
-        ON u.id=t.assigned_to
-        WHERE u.role='technician'
-        GROUP BY u.id,u.full_name
-    """)
-    technicians=cursor.fetchall()
+        # Resolved Tickets
+        cursor.execute("""
+            SELECT COUNT(*) AS resolved
+            FROM tickets
+            WHERE status = 'Resolved'
+        """)
+        resolved = cursor.fetchone()["resolved"]
 
-    cursor.close()
-    db.close()
+        # Priority Distribution
+        cursor.execute("""
+            SELECT
+                priority,
+                COUNT(*) AS count
+            FROM tickets
+            GROUP BY priority
+        """)
+        priority = cursor.fetchall()
 
-    return jsonify({
-        "total":total,
-        "open":open_t,
-        "progress":progress,
-        "resolved":resolved,
-        "priority":priority,
-        "technicians":technicians
-    })
+        # Technician Workload
+        cursor.execute("""
+            SELECT
+                u.full_name,
+                COUNT(t.id) AS tickets
+            FROM users u
+            LEFT JOIN tickets t
+                ON u.id = COALESCE(
+                    t.assigned_technician_id,
+                    t.assigned_to
+                )
+            WHERE u.role = 'technician'
+            GROUP BY u.id, u.full_name
+        """)
+        technicians = cursor.fetchall()
+
+        return jsonify({
+            "total": total,
+            "open": open_t,
+            "progress": progress,
+            "resolved": resolved,
+            "priority": priority,
+            "technicians": technicians
+        })
+
+    except Exception as e:
+        print("Admin Reports Error:", e)
+        return jsonify({
+            "success": False,
+            "message": "Unable to load reports"
+        }), 500
+
+    finally:
+        cursor.close()
+        db.close()
+
+
+# ---------- Active Tickets API ----------
+
+@app.route("/admin/active-tickets", methods=["GET"])
+@admin_required
+def admin_active_tickets():
+
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+
+    try:
+        # Get selected status from JavaScript
+        status = request.args.get("status")
+
+        allowed_statuses = ["Open", "In Progress", "Resolved"]
+
+        if status not in allowed_statuses:
+            return jsonify({
+                "success": False,
+                "message": "Invalid ticket status"
+            }), 400
+
+        cursor.execute("""
+            SELECT
+                t.ticket_number,
+                t.subject,
+                t.priority,
+                t.status,
+                t.created_at,
+                u.full_name AS technician_name
+            FROM tickets t
+            LEFT JOIN users u
+                ON u.id = COALESCE(
+                    t.assigned_technician_id,
+                    t.assigned_to
+                )
+            WHERE t.status = %s
+            ORDER BY t.id DESC
+        """, (status,))
+
+        tickets = cursor.fetchall()
+
+        for ticket in tickets:
+            if ticket.get("created_at"):
+                ticket["created_at"] = ticket["created_at"].strftime(
+                    "%d %b %Y, %I:%M %p"
+                )
+
+        return jsonify(tickets)
+
+    except Exception as e:
+        print("Active tickets error:", e)
+        return jsonify({
+            "error": "Unable to load tickets"
+        }), 500
+
+    finally:
+        cursor.close()
+        db.close()
 
 # ---------- Customer Portal ----------
 
